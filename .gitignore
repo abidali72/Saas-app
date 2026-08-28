@@ -1,0 +1,56 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# Testing & Coverage
+/coverage
+
+# Next.js & Build Output
+/.next/
+/out/
+/build
+/.vercel
+
+# Logs & Debugging
+*.log
+*.log*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Environment Variables
+.env
+.env.*
+!.env.example
+
+# Local SQLite Database
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+prisma/dev.db
+prisma/dev.db-journal
+
+# Internal Analysis & Graphify Artifacts
+graphify-out/
+.graphify*
+_graphify*
+
+# IDE & Tooling Caches
+reticle/
+.reticle/
+.opencode/
+.DS_Store
+Thumbs.db
+*.pem
+
+# TypeScript Cache
+*.tsbuildinfo
+next-env.d.ts

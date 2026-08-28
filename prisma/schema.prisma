@@ -1,0 +1,180 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  name          String?
+  email         String   @unique
+  emailVerified DateTime?
+  password      String?
+  image         String?
+  role          String   @default("user")
+  plan          String   @default("free")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  accounts       Account[]
+  sessions       Session[]
+  socialAccounts SocialAccount[]
+  platformCredentials PlatformCredential[]
+  posts          Post[]
+  notifications  Notification[]
+  subscriptions  Subscription[]
+  apiKeys        ApiKey[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SocialAccount {
+  id            String  @id @default(cuid())
+  platform      String
+  accessToken   String
+  refreshToken  String?
+  tokenExpiresAt DateTime?
+  username      String?
+  displayName   String?
+  avatarUrl     String?
+  accountId     String?
+  status        String  @default("connected")
+  userId        String
+  user          User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([platform, userId])
+}
+
+model PlatformCredential {
+  id               String   @id @default(cuid())
+  userId           String
+  platform         String
+  type             String
+  encryptedPayload String
+  metadata         String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([platform, userId, type])
+}
+
+model Post {
+  id          String   @id @default(cuid())
+  content     String
+  mediaUrls   String   @default("[]")
+  status      String   @default("draft")
+  scheduledAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  postPlatforms PostPlatform[]
+  mediaFiles   MediaFile[]
+}
+
+model PostPlatform {
+  id             String   @id @default(cuid())
+  platform       String
+  platformPostId String?
+  status         String   @default("pending")
+  publishedAt    DateTime?
+  content        String?
+  postId         String
+  post           Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  analytics Analytics[]
+  comments  Comment[]
+}
+
+model MediaFile {
+  id     String @id @default(cuid())
+  url    String
+  type   String
+  size   Int
+  name   String
+  postId String?
+  post   Post?  @relation(fields: [postId], references: [id], onDelete: SetNull)
+}
+
+model Analytics {
+  id             String   @id @default(cuid())
+  postPlatformId String
+  postPlatform   PostPlatform @relation(fields: [postPlatformId], references: [id], onDelete: Cascade)
+  likes          Int      @default(0)
+  views          Int      @default(0)
+  comments       Int      @default(0)
+  shares         Int      @default(0)
+  date           DateTime @default(now())
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Subscription {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan            String   @default("free")
+  status          String   @default("active")
+  currentPeriodEnd DateTime?
+  createdAt       DateTime @default(now())
+}
+
+model ApiKey {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  platform  String
+  key       String
+  createdAt DateTime @default(now())
+}
+
+model Comment {
+  id             String   @id @default(cuid())
+  postPlatformId String
+  postPlatform   PostPlatform @relation(fields: [postPlatformId], references: [id], onDelete: Cascade)
+  author         String
+  content        String
+  avatarUrl      String?
+  read           Boolean  @default(false)
+  createdAt      DateTime @default(now())
+}

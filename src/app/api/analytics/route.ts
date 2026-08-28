@@ -1,0 +1,27 @@
+import { NextResponse } from "next/server";
+
+export async function GET() {
+  const data = {
+    totalPosts: 128,
+    totalReach: 45230,
+    totalEngagement: 8921,
+    engagementRate: 19.7,
+    scheduledCount: 15,
+    platformBreakdown: [
+      { platform: "facebook", posts: 45, likes: 3200, views: 15200, comments: 450, shares: 890 },
+      { platform: "instagram", posts: 38, likes: 5600, views: 18900, comments: 780, shares: 340 },
+      { platform: "twitter", posts: 52, likes: 1800, views: 8900, comments: 320, shares: 1200 },
+      { platform: "linkedin", posts: 22, likes: 1200, views: 6500, comments: 210, shares: 450 },
+      { platform: "tiktok", posts: 18, likes: 8900, views: 34500, comments: 430, shares: 2100 },
+      { platform: "youtube", posts: 12, likes: 2400, views: 8900, comments: 180, shares: 340 },
+    ],
+    dailyEngagement: Array.from({ length: 30 }, (_, i) => ({
+      date: new Date(Date.now() - (29 - i) * 86400000).toISOString().split("T")[0],
+      likes: Math.floor(Math.random() * 200) + 50,
+      comments: Math.floor(Math.random() * 50) + 10,
+      shares: Math.floor(Math.random() * 40) + 5,
+      views: Math.floor(Math.random() * 2000) + 500,
+    })),
+  };
+  return NextResponse.json(data);
+}
