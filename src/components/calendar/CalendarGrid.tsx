@@ -1,6 +1,6 @@
 "use client";
-import { useState } from "react";
-import { startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, format, isSameMonth, isSameDay, isToday } from "date-fns";
+import { useMemo } from "react";
+import { startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, format, isSameMonth, isToday } from "date-fns";
 import { cn } from "@/lib/utils";
 import CalendarEvent from "./CalendarEvent";
 import { PlatformId } from "@/lib/constants";
@@ -27,6 +27,22 @@ export default function CalendarGrid({ currentDate, posts }: CalendarGridProps) 
 
   const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
+  // Bolt Optimization: Pre-group posts by date string (yyyy-MM-dd) using a Map.
+  // This reduces day lookups from O(N * M) down to O(N + M), avoiding repeated array filter scans across calendar cells.
+  const postsByDate = useMemo(() => {
+    const map = new Map<string, Post[]>();
+    for (const post of posts) {
+      const key = format(new Date(post.scheduledAt), "yyyy-MM-dd");
+      const list = map.get(key);
+      if (list) {
+        list.push(post);
+      } else {
+        map.set(key, [post]);
+      }
+    }
+    return map;
+  }, [posts]);
+
   return (
     <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
       <div className="grid grid-cols-7 border-b border-zinc-200 dark:border-zinc-800">
@@ -36,7 +52,8 @@ export default function CalendarGrid({ currentDate, posts }: CalendarGridProps) 
       </div>
       <div className="grid grid-cols-7">
         {days.map((day) => {
-          const dayPosts = posts.filter((p) => isSameDay(new Date(p.scheduledAt), day));
+          const dateKey = format(day, "yyyy-MM-dd");
+          const dayPosts = postsByDate.get(dateKey) || [];
           return (
             <div
               key={day.toISOString()}
